@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متجر الموبايلات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;
+    --card:#161b22;
+    --line:#232a35;
+    --text:#e6edf3;
+    --muted:#8b949e;
+    --accent:#2ea043;
+    --accent2:#1f6feb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Cairo',system-ui,sans-serif;
+    background:var(--bg);color:var(--text);
+    line-height:1.7;
+  }
+  a{text-decoration:none;color:inherit}
+
+  /* ===== الهيدر ===== */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(13,17,23,.85);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    max-width:1100px;margin:auto;padding:14px 18px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .logo{font-weight:800;font-size:20px}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;gap:18px;font-size:14px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+
+  /* ===== الهيرو ===== */
+  .hero{
+    max-width:1100px;margin:auto;padding:56px 18px 36px;text-align:center;
+  }
+  .hero h1{font-size:clamp(26px,5vw,44px);font-weight:800;line-height:1.4}
+  .hero h1 span{
+    background:linear-gradient(90deg,#2ea043,#1f6feb);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p{color:var(--muted);margin-top:12px;font-size:16px}
+  .hero .cta{
+    display:inline-block;margin-top:24px;padding:13px 30px;border-radius:12px;
+    background:var(--accent);color:#fff;font-weight:700;
+    transition:transform .15s ease,opacity .15s;
+  }
+  .hero .cta:hover{transform:translateY(-2px);opacity:.92}
+
+  /* ===== الفلاتر ===== */
+  .filters{
+    max-width:1100px;margin:auto;padding:0 18px 22px;
+    display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+  }
+  .filter{
+    padding:8px 18px;border-radius:999px;border:1px solid var(--line);
+    background:var(--card);color:var(--muted);font-family:inherit;
+    font-size:14px;cursor:pointer;transition:.15s;
+  }
+  .filter:hover{color:var(--text);border-color:#30363d}
+  .filter.active{background:var(--text);color:#0d1117;border-color:var(--text);font-weight:700}
+
+  /* ===== شبكة المنتجات ===== */
+  .grid{
+    max-width:1100px;margin:auto;padding:0 18px 60px;
+    display:grid;gap:18px;
+    grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  }
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    overflow:hidden;display:flex;flex-direction:column;
+    transition:transform .18s ease,border-color .18s;
+  }
+  .card:hover{transform:translateY(-4px);border-color:#30363d}
+  .card .thumb{
+    aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+    font-size:64px;
+    background:radial-gradient(circle at 50% 40%,#1c2430,#10151c);
+  }
+  .card .thumb img{width:100%;height:100%;object-fit:cover}
+  .card .body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .card h3{font-size:16px;font-weight:700}
+  .card .specs{font-size:13px;color:var(--muted)}
+  .card .price{margin-top:auto;padding-top:12px;font-size:19px;font-weight:800;color:var(--accent)}
+  .card .price small{font-size:12px;color:var(--muted);font-weight:400}
+  .order{
+    margin-top:10px;display:block;text-align:center;
+    padding:10px;border-radius:10px;background:var(--accent2);
+    color:#fff;font-weight:700;font-size:14px;
+  }
+  .order:hover{opacity:.9}
+
+  /* ===== الفوتر ===== */
+  footer{
+    border-top:1px solid var(--line);padding:28px 18px;text-align:center;
+    color:var(--muted);font-size:13px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav">
+    <div class="logo">ابومسعد<span> ستور للموبايلات</span></div>
+    <div class="nav-links">
+      <a href="#products">المنتجات</a>
+      <a href="#contact">تواصل معنا</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>أحدث الموبايلات <span>بأفضل سعر</span></h1>
+  <p>ضمان رسمي، توصيل لكل المحافظات، وتقسيط متاح.</p>
+  <a class="cta" href="#products">اتفرج على الأجهزة</a>
+</section>
+
+<div class="filters" id="filters">
+  <button class="filter active" data-brand="all">الكل</button>
+  <button class="filter" data-brand="Samsung">سامسونج</button>
+  <button class="filter" data-brand="Xiaomi">شاومي</button>
+  <button class="filter" data-brand="Apple">أيفون</button>
+  <button class="filter" data-brand="Realme">ريلمي</button>
+</div>
+
+<main class="grid" id="products"></main>
+
+<footer id="contact">
+  <p>للطلب والاستفسار: واتساب <strong id="footnum">—</strong></p>
+  <p style="margin-top:8px">© 2026 موبايل ستور</p>
+</footer>
+
+<script>
+  /* ============================================================
+     ✏️  غيّر الرقم ده لرقم واتساب بتاعك (بالكود الدولي بدون +)
+     مثال لمصر: 201555945832
+     ============================================================ */
+  const WHATSAPP = "201555945832";
+
+  /* ============================================================
+     ✏️  المنتجات: زوّد أو عدّل زي ما تحب
+     image: سيبها فاضية "" عشان يظهر أيقونة، أو حط مسار صورة
+     زي "images/s25.jpg" بعد ما تحط الصور في فولدر اسمه images
+     ============================================================ */
+  const products = [
+    { name:"Samsung Galaxy S25",      brand:"Samsung", specs:"1t · 12GB RAM · Snapdragon 8 Elite . battery 5000mah", price:22000, image:"images/s25.jpg" },
+    { name:"Samsung Galaxy S25 FE",   brand:"Samsung", specs:"256GB · 8GB RAM · Exynos 2400",        price:39499, image:"images/s25fe.jpg" },
+    { name:"Samsung Galaxy A56",      brand:"Samsung", specs:"256GB · 8GB RAM · Exynos 1580",        price:21500, image:"" },
+    { name:"Xiaomi 15T Pro",          brand:"Xiaomi",  specs:"512GB · 12GB RAM · Dimensity 9400+",    price:38229, image:"images/Xiaomi-15T.jpg" },
+    { name:"Xiaomi Redmi Note 14 Pro",brand:"Xiaomi",  specs:"256GB · 8GB RAM · Snapdragon 7s",      price:14999, image:"" },
+    { name:"iPhone 16",               brand:"Apple",   specs:"128GB · A18 · كاميرا 48 ميجا",         price:57500, image:"" },
+    { name:"iPhone 15",               brand:"Apple",   specs:"128GB · A16 · Dynamic Island",         price:46000, image:"" },
+    { name:"Realme 13 Pro+",          brand:"Realme",  specs:"512GB · 12GB RAM · Snapdragon 7s",     price:19999, image:"" }
+  ];
+
+  const grid = document.getElementById("products");
+
+  function render(list){
+    grid.innerHTML = list.map(p => `
+      <article class="card">
+        <div class="thumb">
+          ${p.image ? `<img src="${p.image}" alt="${p.name}">` : `<svg width="86" height="86" viewBox="0 0 24 24" fill="none" stroke="#3d4756" stroke-width="1.1" stroke-linecap="round"><rect x="6.5" y="2" width="11" height="20" rx="2.4"/><line x1="10.5" y1="4.6" x2="13.5" y2="4.6"/><circle cx="12" cy="18.6" r="0.75" fill="#3d4756" stroke="none"/></svg>`}
+        </div>
+        <div class="body">
+          <h3>${p.name}</h3>
+          <div class="specs">${p.specs}</div>
+          <div class="price">${p.price.toLocaleString("en-US")} <small>ج.م</small></div>
+          <a class="order"
+             target="_blank" rel="noopener"
+             href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("عايز أستفسر عن " + p.name)}">
+             اطلب على واتساب
+          </a>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  document.querySelectorAll(".filter").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const brand = btn.dataset.brand;
+      render(brand === "all" ? products : products.filter(p => p.brand === brand));
+    });
+  });
+
+  document.getElementById("footnum").textContent = "+" + WHATSAPP;
+  render(products);
+</script>
+</body>
+</html>
