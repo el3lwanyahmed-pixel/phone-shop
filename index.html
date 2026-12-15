@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>متجر الموبايلات</title>
+<title>ابومسعد ستور | موبايلات سامسونج وشاومي وانفنيكس بأفضل سعر</title>
+<meta name="description" content="ابومسعد ستور للموبايلات — أحدث الموبايلات والشواحن والإكسسوارات بأفضل الأسعار، ضمان وتوصيل لكل المحافظات. اطلب على واتساب.">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -78,12 +79,14 @@
     background:var(--card);border:1px solid var(--line);border-radius:16px;
     overflow:hidden;display:flex;flex-direction:column;
     transition:transform .18s ease,border-color .18s;
+    cursor:pointer;
   }
   .card:hover{transform:translateY(-4px);border-color:#30363d}
   .card .thumb{
     aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
     font-size:64px;
     background:radial-gradient(circle at 50% 40%,#1c2430,#10151c);
+    position:relative;
   }
   .card .thumb img{width:100%;height:100%;object-fit:cover}
   .card .body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
@@ -97,6 +100,31 @@
     color:#fff;font-weight:700;font-size:14px;
   }
   .order:hover{opacity:.9}
+  .order.sold{background:#21262d;color:#8b949e;pointer-events:none}
+
+  .soldout{
+    position:absolute;top:10px;right:10px;z-index:2;
+    background:#da3633;color:#fff;font-size:12px;font-weight:700;
+    padding:4px 12px;border-radius:999px;
+  }
+  .thumbs{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap;padding:0 10px}
+  .thumbs img{width:38px;height:38px;object-fit:cover;border-radius:8px;border:1px solid #30363d;cursor:pointer;opacity:.6}
+  .thumbs img.on{border-color:var(--accent);opacity:1}
+
+  /* ===== نافذة تفاصيل المنتج ===== */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:18px;z-index:99}
+  .modal.open{display:flex}
+  .modal-box{background:var(--card);border:1px solid #30363d;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:22px;position:relative}
+  .modal-x{position:absolute;top:12px;left:12px;background:transparent;border:0;color:var(--muted);font-size:20px;cursor:pointer;font-family:inherit}
+  .modal-x:hover{color:var(--text)}
+  .modal-img{width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#0d1117;margin-bottom:14px}
+  .modal-thumbs{display:flex;gap:6px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+  .modal-thumbs img{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid #30363d;cursor:pointer;opacity:.6}
+  .modal-thumbs img.on{border-color:var(--accent);opacity:1}
+  .modal h2{font-size:22px;margin-bottom:10px}
+  .modal .m-specs{color:var(--muted);font-size:14px;line-height:1.9;margin-bottom:14px}
+  .modal .m-price{font-size:26px;font-weight:800;color:var(--accent);margin-bottom:16px}
+  .modal .m-price small{font-size:14px;color:var(--muted);font-weight:400}
 
   /* ===== الفوتر ===== */
   footer{
@@ -126,66 +154,136 @@
 <div class="filters" id="filters">
   <button class="filter active" data-brand="all">الكل</button>
   <button class="filter" data-brand="Samsung">سامسونج</button>
-   <button class="filter" data-brand="Infinix">انفنيكس</button>
+  <button class="filter" data-brand="Infinix">انفنيكس</button>
   <button class="filter" data-brand="Xiaomi">شاومي</button>
   <button class="filter" data-brand="Apple">أيفون</button>
   <button class="filter" data-brand="Realme">ريلمي</button>
- <button class="filter" data-brand="Accessories">اكسسورات</button>
+  <button class="filter" data-brand="Accessories">اكسسورات</button>
 </div>
 
 <main class="grid" id="products"></main>
 
 <footer id="contact">
   <p>للطلب والاستفسار: واتساب <strong id="footnum">—</strong></p>
-  <p style="margin-top:8px">© 2026 موبايل ستور</p>
+  <p style="margin-top:8px">© 2026 ابومسعد ستور</p>
 </footer>
+
+<div id="modal" class="modal">
+  <div class="modal-box">
+    <button class="modal-x" id="modalClose">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
 
 <script>
   /* ============================================================
-     ✏️  غيّر الرقم ده لرقم واتساب بتاعك (بالكود الدولي بدون +)
-     مثال لمصر: 201555945832
+     غيّر الرقم ده لرقم واتساب بتاعك (بالكود الدولي بدون +)
      ============================================================ */
   const WHATSAPP = "201555945832";
 
   /* ============================================================
-     ✏️  المنتجات: زوّد أو عدّل زي ما تحب
-     image: سيبها فاضية "" عشان يظهر أيقونة، أو حط مسار صورة
-     زي "images/s25.jpg" بعد ما تحط الصور في فولدر اسمه images
+     المنتجات
+     image  : صورة واحدة   "images/s25.jpg"
+     images : أكتر من صورة ["images/s25.jpg","images/s25-2.jpg"]
+     soldout: true عشان يظهر "نفذ"
      ============================================================ */
   const products = [
-    { name:"Samsung Galaxy S25",      brand:"Samsung", specs:"1t · 12GB RAM · Snapdragon 8 Elite . battery 5000mah", price:73000, image:"images/s25.jpg",soldout:true },
-    { name:"Samsung Galaxy S25 FE",   brand:"Samsung", specs:"256GB · 8GB RAM · Exynos 2400",        price:39499, image:"" },
-    { name:"Samsung Galaxy A56",      brand:"Samsung", specs:"256GB · 8GB RAM · Exynos 1580",        price:21500, image:"images/a56.jpg" },
-    { name:"Xiaomi 15T Pro",          brand:"Xiaomi",  specs:"512GB · 12GB RAM · Dimensity 9400+",    price:38229, image:"images/Xiaomi-15T.jpg" },
-    { name:"Xiaomi Redmi Note 14 Pro",brand:"Xiaomi",  specs:"256GB · 8GB RAM · Snapdragon 7s . 45W turbo charge with 5500mAh",      price:14999, image:"" },
-    { name:"Realme 13 Pro+",          brand:"Realme",  specs:"512GB · 12GB RAM · Snapdragon 7s",     price:19999, image:"images/Realme-13+.jpg" },
-    { name:"شاحن محول ابل ايفون يو اس بي سي بقوة 20 واط مع وصله كابل للشحن تايب سي إلى لايتنينج",         brand:"Accessories",  specs:"20w ",     price:350, image:"images/20w.jpg" },
-    { name:"اسكرينة فاميه برايفت لـ iPhone 13 Pro Max", brand:"Accessories", speces:"ESD",   price:220,image:"images/scr.jpg"}, 
-    { name:"باور بانك مغناطيسي صغير للشحن اللاسلكي بسعة 10000 مللي أمبير في الساعة", brand:"Accessories", speces:"10000mah",   price:1000,image:"images/ban.jpg"}, 
-    { name:"Infinix Hot 60 Pro+",   brand:"Infinix", specs:"256GB · 8GB RAM · البطارية 5160 مللي أمبير ثماني النواة Helio G200 تكنولوجيا 6 نانو",        price:15200, image:"images/Inf.jpg" },
+    { name:"Samsung Galaxy S25", brand:"Samsung", specs:"1TB · 12GB RAM · Snapdragon 8 Elite · بطارية 5000mAh", price:73000, image:"images/s25.jpg", soldout:true },
+    { name:"Samsung Galaxy S25 FE", brand:"Samsung", specs:"256GB · 8GB RAM · Exynos 2400", price:39499, image:"images/s25fe.jpg" },
+    { name:"Samsung Galaxy A56", brand:"Samsung", specs:"256GB · 8GB RAM · Exynos 1580", price:21500, image:"images/a56.jpg" },
+    { name:"Xiaomi 15T Pro", brand:"Xiaomi", specs:"512GB · 12GB RAM · Dimensity 9400+", price:38229, image:"images/Xiaomi-15T.jpg" },
+    { name:"Xiaomi Redmi Note 14 Pro", brand:"Xiaomi", specs:"256GB · 8GB RAM · Snapdragon 7s · شحن سريع 45W · بطارية 5500mAh", price:14999, image:"" },
+    { name:"Realme 13 Pro+", brand:"Realme", specs:"512GB · 12GB RAM · Snapdragon 7s", price:19999, image:"images/Realme-13+.jpg" },
+    { name:"Infinix Hot 60 Pro+", brand:"Infinix", specs:"256GB · 8GB RAM · Helio G200 · بطارية 5160mAh", price:15200, image:"images/Inf.jpg" },
+    { name:"شاحن محول ابل 20 واط USB-C", brand:"Accessories", specs:"20 واط · كابل Type-C to Lightning", price:350, image:"images/20w.jpg" },
+    { name:"اسكرينة فاميه برايفت لـ iPhone 13 Pro Max", brand:"Accessories", specs:"ESD · حماية للشاشة", price:220, image:"images/scr.jpg" },
+    { name:"باور بانك مغناطيسي 10000mAh", brand:"Accessories", specs:"10000mAh · شحن لاسلكي مغناطيسي", price:1000, image:"images/ban.jpg" }
   ];
 
   const grid = document.getElementById("products");
+  const modal = document.getElementById("modal");
+  const modalContent = document.getElementById("modalContent");
+
+  function imgList(p){
+    return (p.images && p.images.length ? p.images : (p.image ? [p.image] : [])).filter(Boolean);
+  }
+
+  const phoneSVG = `<svg width="86" height="86" viewBox="0 0 24 24" fill="none" stroke="#3d4756" stroke-width="1.1" stroke-linecap="round"><rect x="6.5" y="2" width="11" height="20" rx="2.4"/><line x1="10.5" y1="4.6" x2="13.5" y2="4.6"/><circle cx="12" cy="18.6" r="0.75" fill="#3d4756" stroke="none"/></svg>`;
+
+  function orderHref(name){
+    return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("عايز أستفسر عن " + name);
+  }
 
   function render(list){
-    grid.innerHTML = list.map(p => `
-      <article class="card">
+    grid.innerHTML = list.map(p => {
+      const imgs = imgList(p);
+      return `
+      <article class="card" data-name="${p.name}">
         <div class="thumb">
-          ${p.image ? `<img src="${p.image}" alt="${p.name}">` : `<svg width="86" height="86" viewBox="0 0 24 24" fill="none" stroke="#3d4756" stroke-width="1.1" stroke-linecap="round"><rect x="6.5" y="2" width="11" height="20" rx="2.4"/><line x1="10.5" y1="4.6" x2="13.5" y2="4.6"/><circle cx="12" cy="18.6" r="0.75" fill="#3d4756" stroke="none"/></svg>`}
+          ${imgs.length ? `<img class="main-img" src="${imgs[0]}" alt="${p.name}">` : phoneSVG}
+          ${p.soldout ? `<div class="soldout">نفذ</div>` : ``}
         </div>
+        ${imgs.length > 1 ? `<div class="thumbs">${imgs.map((s,i)=>`<img src="${s}" class="${i===0?'on':''}">`).join("")}</div>` : ``}
         <div class="body">
           <h3>${p.name}</h3>
           <div class="specs">${p.specs}</div>
           <div class="price">${p.price.toLocaleString("en-US")} <small>ج.م</small></div>
-          <a class="order"
-             target="_blank" rel="noopener"
-             href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("عايز أستفسر عن " + p.name)}">
-             اطلب على واتساب
-          </a>
+          ${p.soldout
+            ? `<span class="order sold">غير متوفر حالياً</span>`
+            : `<a class="order" target="_blank" rel="noopener" href="${orderHref(p.name)}">اطلب على واتساب</a>`}
         </div>
-      </article>
-    `).join("");
+      </article>`;
+    }).join("");
   }
+
+  function openProduct(name){
+    const p = products.find(x => x.name === name);
+    if(!p) return;
+    const imgs = imgList(p);
+    modalContent.innerHTML = `
+      ${imgs.length ? `<img class="modal-img" id="mImg" src="${imgs[0]}" alt="${p.name}">` : ``}
+      ${imgs.length > 1 ? `<div class="modal-thumbs">${imgs.map((s,i)=>`<img src="${s}" data-src="${s}" class="${i===0?'on':''}">`).join("")}</div>` : ``}
+      <h2>${p.name}</h2>
+      <div class="m-specs">${p.specs}</div>
+      <div class="m-price">${p.price.toLocaleString("en-US")} <small>ج.م</small></div>
+      ${p.soldout
+        ? `<span class="order sold">غير متوفر حالياً</span>`
+        : `<a class="order" target="_blank" rel="noopener" href="${orderHref(p.name)}">اطلب على واتساب</a>`}
+    `;
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal(){
+    modal.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  grid.addEventListener("click", (e) => {
+    const thumb = e.target.closest(".thumbs img");
+    if(thumb){
+      const card = thumb.closest(".card");
+      card.querySelector(".main-img").src = thumb.getAttribute("src");
+      card.querySelectorAll(".thumbs img").forEach(x => x.classList.remove("on"));
+      thumb.classList.add("on");
+      return;
+    }
+    if(e.target.closest(".order")) return;
+    const card = e.target.closest(".card");
+    if(card) openProduct(card.dataset.name);
+  });
+
+  modalContent.addEventListener("click", (e) => {
+    const t = e.target.closest(".modal-thumbs img");
+    if(!t) return;
+    document.getElementById("mImg").src = t.dataset.src;
+    modalContent.querySelectorAll(".modal-thumbs img").forEach(x => x.classList.remove("on"));
+    t.classList.add("on");
+  });
+
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => { if(e.target === modal) closeModal(); });
+  document.addEventListener("keydown", (e) => { if(e.key === "Escape") closeModal(); });
 
   document.querySelectorAll(".filter").forEach(btn => {
     btn.addEventListener("click", () => {
