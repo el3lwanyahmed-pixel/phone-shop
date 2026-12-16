@@ -165,6 +165,9 @@
     position:relative;
   }
   .gallery img{width:100%;display:block}
+  .gal-thumbs{display:flex;gap:8px;padding:10px;flex-wrap:wrap;justify-content:center;background:var(--card);border-top:1px solid var(--line)}
+  .gal-thumbs img{width:54px;height:54px;object-fit:cover;border-radius:9px;border:1px solid var(--line);cursor:pointer;opacity:.55;transition:.15s}
+  .gal-thumbs img.on{border-color:var(--accent);opacity:1}
   .detail h1{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.4}
   .detail .brandline{color:var(--muted);font-size:14px;margin-top:6px}
   .detail .tagline{color:var(--muted);font-size:15px;margin-top:14px;line-height:1.9}
@@ -488,6 +491,11 @@
     return products.find(function(p){ return p.name === name; });
   }
 
+  function imgList(p){
+    if(p.images && p.images.length) return p.images.filter(Boolean);
+    return p.image ? [p.image] : [];
+  }
+
   /* ---------- الكروت ---------- */
   function render(list){
     grid.innerHTML = list.map(function(p){
@@ -501,7 +509,7 @@
       return '' +
       '<article class="card" data-name="' + p.name.replace(/"/g,'&quot;') + '">' +
         '<div class="thumb">' +
-          (p.image ? '<img src="' + p.image + '" alt="' + p.name + '">' : phoneSVG) +
+          (imgList(p).length ? '<img src="' + imgList(p)[0] + '" alt="' + p.name + '">' : phoneSVG) +
           (p.soldout ? '<div class="soldout">نفذ</div>' : '') +
         '</div>' +
         '<div class="body">' +
@@ -526,8 +534,11 @@
     detailBody.innerHTML =
       '<div class="detail-grid">' +
         '<div class="gallery">' +
-          (p.image ? '<img src="' + p.image + '" alt="' + p.name + '">' : '<div style="padding:70px 0;text-align:center">' + phoneSVG + '</div>') +
-          (p.soldout ? '<div class="soldout">نفذ</div>' : '') +
+          '<div style="position:relative">' +
+            (imgList(p).length ? '<img id="galMain" src="' + imgList(p)[0] + '" alt="' + p.name + '">' : '<div style="padding:70px 0;text-align:center">' + phoneSVG + '</div>') +
+            (p.soldout ? '<div class="soldout">نفذ</div>' : '') +
+          '</div>' +
+          (imgList(p).length > 1 ? '<div class="gal-thumbs">' + imgList(p).map(function(src,i){ return '<img src="' + src + '" data-src="' + src + '" class="' + (i===0?'on':'') + '">'; }).join("") + '</div>' : '') +
         '</div>' +
         '<div>' +
           '<h1>' + p.name + '</h1>' +
@@ -626,7 +637,7 @@
       var p = findProduct(i.name);
       if(!p) return "";
       return '<div class="cart-item">' +
-        (p.image ? '<img src="' + p.image + '" alt="' + p.name + '">' : '<div style="width:64px;height:64px;border-radius:10px;background:#0d1117;flex:0 0 auto"></div>') +
+        (imgList(p).length ? '<img src="' + imgList(p)[0] + '" alt="' + p.name + '">' : '<div style="width:64px;height:64px;border-radius:10px;background:#0d1117;flex:0 0 auto"></div>') +
         '<div class="ci-main">' +
           '<div class="ci-name">' + p.name + '</div>' +
           '<div class="ci-price">' + money(p.price) + ' ج.م</div>' +
@@ -700,6 +711,14 @@
   });
 
   detailBody.addEventListener("click", function(e){
+    var th = e.target.closest(".gal-thumbs img");
+    if(th){
+      var main = document.getElementById("galMain");
+      if(main) main.src = th.getAttribute("data-src");
+      detailBody.querySelectorAll(".gal-thumbs img").forEach(function(x){ x.classList.remove("on"); });
+      th.classList.add("on");
+      return;
+    }
     var add = e.target.closest("[data-add]");
     if(add){ addToCart(add.getAttribute("data-add")); }
   });
